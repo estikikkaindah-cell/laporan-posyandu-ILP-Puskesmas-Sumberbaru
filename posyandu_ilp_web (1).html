@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Posyandu ILP Puskesmas Sumberbaru</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h2 class="text-center mb-4">Laporan Posyandu ILP Puskesmas Sumberbaru</h2>
+
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">Input Laporan</div>
+    <div class="card-body">
+      <form id="posyanduForm">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Nama Posyandu</label>
+            <select class="form-select" id="namaPosyandu" required>
+              <option value="">Pilih Posyandu</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nama Desa</label>
+            <select class="form-select" id="namaDesa" required>
+              <option value="">Pilih Desa</option>
+              <option>Yosorati</option>
+              <option>Jatiroto</option>
+              <option>Jamintoro</option>
+              <option>Gelang</option>
+              <option>Kaliglagah</option>
+              <option>Jambesari</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Bulan</label>
+            <select class="form-select" id="bulan" required>
+              <option value="">Pilih Bulan</option>
+              <option>Januari</option>
+              <option>Februari</option>
+              <option>Maret</option>
+              <option>April</option>
+              <option>Mei</option>
+              <option>Juni</option>
+              <option>Juli</option>
+              <option>Agustus</option>
+              <option>September</option>
+              <option>Oktober</option>
+              <option>November</option>
+              <option>Desember</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Tahun</label>
+            <input type="number" class="form-control" id="tahun" value="2025" required>
+          </div>
+        </div>
+
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Sasaran</th>
+              <th>Datang</th>
+            </tr>
+          </thead>
+          <tbody id="dataTable">
+            <tr><td>Bayi (0–11 bln)</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+            <tr><td>Balita (1–5 th)</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+            <tr><td>Anak Remaja</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+            <tr><td>Dewasa</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+            <tr><td>Lansia</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+            <tr><td>Ibu Hamil</td><td><input type="number" class="form-control sasaran"></td><td><input type="number" class="form-control datang"></td></tr>
+          </tbody>
+        </table>
+        <button type="submit" class="btn btn-success">Simpan Laporan</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header bg-secondary text-white d-flex justify-content-between">
+      <span>Rekap Laporan</span>
+      <button class="btn btn-warning btn-sm" id="downloadPDF">Download PDF</button>
+    </div>
+    <div class="card-body">
+      <table class="table table-striped" id="rekapTable">
+        <thead>
+          <tr>
+            <th>Nama Posyandu</th>
+            <th>Nama Desa</th>
+            <th>Bulan</th>
+            <th>Tahun</th>
+            <th>Total Sasaran</th>
+            <th>Total Datang</th>
+            <th>Persentase</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('posyanduForm');
+const rekapTable = document.querySelector('#rekapTable tbody');
+const namaPosyanduSelect = document.getElementById('namaPosyandu');
+
+for(let i=1; i<=67; i++){
+  let opt = document.createElement('option');
+  opt.textContent = `Posyandu Anggrek ${i}`;
+  namaPosyanduSelect.appendChild(opt);
+}
+for(let i=125; i<=129; i++){
+  let opt = document.createElement('option');
+  opt.textContent = `Posyandu Anggrek ${i}`;
+  namaPosyanduSelect.appendChild(opt);
+}
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const namaPosyandu = document.getElementById('namaPosyandu').value;
+  const namaDesa = document.getElementById('namaDesa').value;
+  const bulan = document.getElementById('bulan').value;
+  const tahun = document.getElementById('tahun').value;
+  const sasaranInputs = document.querySelectorAll('.sasaran');
+  const datangInputs = document.querySelectorAll('.datang');
+
+  let totalSasaran = 0, totalDatang = 0;
+  sasaranInputs.forEach(input => totalSasaran += Number(input.value) || 0);
+  datangInputs.forEach(input => totalDatang += Number(input.value) || 0);
+
+  const persen = totalSasaran ? ((totalDatang / totalSasaran) * 100).toFixed(1) + '%' : '-';
+
+  const row = `<tr>
+    <td>${namaPosyandu}</td>
+    <td>${namaDesa}</td>
+    <td>${bulan}</td>
+    <td>${tahun}</td>
+    <td>${totalSasaran}</td>
+    <td>${totalDatang}</td>
+    <td>${persen}</td>
+  </tr>`;
+
+  rekapTable.innerHTML += row;
+  form.reset();
+});
+
+document.getElementById('downloadPDF').addEventListener('click', () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.text("Laporan Posyandu ILP Puskesmas Sumberbaru", 14, 10);
+  doc.text(`Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}`, 14, 18);
+
+  doc.autoTable({ html: '#rekapTable', startY: 25 });
+
+  doc.save('laporan_posyandu.pdf');
+});
+</script>
+</body>
+</html>
